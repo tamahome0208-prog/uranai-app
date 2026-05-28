@@ -34,7 +34,7 @@
 ブラウザ
  ├─ React SPA (Vite build)
  │   ├─ ルート: /  /tarot  /horoscope  /shichu
- │   ├─ 共通UI: Header / ThemeProvider / ShareButton / ResultCard
+ │   ├─ 共通UI: Header / ShareButton / ResultCard (テーマは Tailwind config で集中管理)
  │   └─ 占いごとのモジュール (純関数 + データJSON)
  └─ 結果画像: html-to-image で DOM → PNG
         └─ Web Share API / aタグ download / X intent
@@ -136,8 +136,11 @@ type TarotCard = {
 
 **ロジック** (`tarotLogic.ts`):
 ```ts
+type DrawnCard = { card: TarotCard; reversed: boolean; position: '過去' | '現在' | '未来' | '結果' };
 draw(seed: number, count: 1 | 3): DrawnCard[]
-// 非復元抽出 N 枚。各カードに正位置/逆位置 50%。
+// 非復元抽出 N 枚(同じカードは複数枚出ない)。
+// 各カードについて独立に rng() < 0.5 で正位置/逆位置を判定。
+// count=1 のとき position='結果'、count=3 のとき '過去'→'現在'→'未来'。
 ```
 
 **画面遷移**: テーマ選択 → スプレッド選択 → カード裏面が並ぶ → タップでめくる(Framer Motion flip)→ 結果
@@ -168,8 +171,12 @@ type HoroscopePattern = {
 **ロジック** (`horoscopeLogic.ts`):
 ```ts
 forSign(sign: ZodiacSign, date: Date): HoroscopePattern
-// seed = (年*10000 + 月*100 + 日) ^ signIndex
-// 同じ日 + 同じ星座 → 必ず同じ結果(おみくじ感)
+// seed を mulberry32 に渡し、得た値で 12 パターンから1つ選ぶ。
+// seed の式: dayKey = 年 * 10000 + 月 * 100 + 日;
+//            signSalt = (signIndex + 1) * 2654435761; // Knuth multiplicative hash
+//            seed = (dayKey + signSalt) >>> 0;        // 32bit unsigned
+// 同じ日 + 同じ星座 → 必ず同じパターン(おみくじ感)。
+// 異なる星座どうしが同じパターンに偏らないよう signSalt で分散。
 ```
 
 **画面遷移**: 星座選択 → 結果カード(星座シンボル + 各運勢ゲージ + コメント)
@@ -215,9 +222,11 @@ type DayPillarMeaning = {
 <ShareButton targetRef={resultRef} title="..." text="..." />
 ```
 - `html-to-image` で `targetRef` を PNG 化
-- Web Share API 対応 → `navigator.share({ files: [pngFile], title, text })`
-- 非対応 → 画像ダウンロード + X intent URL(`https://twitter.com/intent/tweet?text=...&url=...`)を新規タブで開く
-- 画像生成失敗時は alert で「お使いの端末では画像保存に対応していません。URL を共有してください」
+- 共有経路の判定順序(上から優先):
+  1. `navigator.canShare && navigator.canShare({ files: [pngFile] })` が true → `navigator.share({ files, title, text })`
+  2. 上記が false で `navigator.share` が存在(主に PC Chrome) → `navigator.share({ title, text, url })`(画像なしテキスト共有)
+  3. 完全非対応(古いブラウザ) → 画像を自動ダウンロード + X intent URL(`https://twitter.com/intent/tweet?text=...&url=...`)を新規タブで開く
+- 画像生成失敗時(例: `html-to-image` が古いブラウザで動かない) → alert で「お使いの端末では画像保存に対応していません。URL を共有してください」+ X intent URL を新規タブで開く
 
 ### FortuneTypeSelector
 ホーム画面用。3占いの大きなカードボタン(タロット🃏 / 星座占い⭐ / 東洋占い🐉)。ホバーで光る、タップでルート遷移。
@@ -291,7 +300,7 @@ GitHub Pages の SPA 対応: `public/404.html` を `index.html` のコピーと�
 5. `npm run build` がエラーなく成功
 6. `git push` で GitHub Pages に自動デプロイされ、公開 URL でアクセス可能
 7. iPhone Safari / Android Chrome / PC Chrome で表示崩れなし
-8. Lighthouse Performance ≥ 80, Accessibility ≥ 90
+8. PC Chrome のシークレットウィンドウで `npm run build` 後のローカル `dist/` を配信し、Chrome DevTools の Lighthouse(モバイル設定)で Performance ≥ 80、Accessibility ≥ 90
 
 ---
 
@@ -324,10 +333,10 @@ jobs:
 ```
 
 初回セットアップ:
-1. GitHub に public repo を新規作成
-2. Repo Settings → Actions → General → Workflow permissions: **Read and write** を有効
-3. `main` に push
-4. Repo Settings → Pages → Source: `gh-pages` branch / `/ (root)`
+1. GitHub に public repo を新規作成(例: `uranai-app`)
+2. Repo Settings → Actions → General → Workflow permissions: **Read and write** を有効化(workflow 内の `permissions: contents: write` だけでは push 元によって権限不足になるため、両方設定するのが確実)
+3. `main` に push(`GITHUB_TOKEN` は自動で渡される)
+4. 初回 Actions 完了後、Repo Settings → Pages → Source: `Deploy from a branch` → `gh-pages` branch / `/ (root)` を選択
 5. 公開 URL `https://<user>.github.io/<repo-name>/` を確認
 
 ---
@@ -366,6 +375,6 @@ jobs:
 ## 13. 完成後の運用
 
 - README.md に「セットアップ」「ローカル開発」「デプロイ」を記載
-- LICENSE: MIT(または好み)
+- LICENSE: MIT
 - バージョン管理: `main` ブランチ単一、`gh-pages` は自動生成
 - バグ修正・コンテンツ追加は通常 PR フローで

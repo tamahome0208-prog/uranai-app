@@ -5,9 +5,7 @@ import FortuneTypeSelector from './components/FortuneTypeSelector';
 import ErrorBoundary from './components/ErrorBoundary';
 import TarotPage from './features/tarot/TarotPage';
 import HoroscopePage from './features/horoscope/HoroscopePage';
-
-// 仮プレースホルダ(Stage 5 で本物に置換)
-const ShichuPlaceholder = () => <div className="p-8">東洋(実装予定)</div>;
+import ShichuPage from './features/shichu/ShichuPage';
 
 export default function App() {
   return (
@@ -19,7 +17,7 @@ export default function App() {
             <Route path="/" element={<FortuneTypeSelector />} />
             <Route path="/tarot" element={<TarotPage />} />
             <Route path="/horoscope" element={<HoroscopePage />} />
-            <Route path="/shichu" element={<ShichuPlaceholder />} />
+            <Route path="/shichu" element={<ShichuPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

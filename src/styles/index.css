@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-cream text-dark-brown font-ja;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(200,182,255,0.15) 0, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(255,215,225,0.25) 0, transparent 40%);
+    min-height: 100vh;
+  }
+}

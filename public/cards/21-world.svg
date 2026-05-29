@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" width="200" height="320">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD7E1"/>
+      <stop offset="100%" stop-color="#C8B6FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="320" rx="20" fill="url(#g)"/>
+  <text x="100" y="170" text-anchor="middle" font-size="100">🌍</text>
+  <text x="100" y="260" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#3D2C2E">21 · 世界</text>
+</svg>

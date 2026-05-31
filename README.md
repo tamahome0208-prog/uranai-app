@@ -2,7 +2,7 @@
 
 ポップ・かわいい(Z世代向け)テーマのタロット・星座・東洋占いアプリ。
 
-🔗 公開URL: https://<user>.github.io/uranai-app/  (Stage 7 デプロイ後に確定)
+🔗 公開URL: https://tamahome0208-prog.github.io/uranai-app/
 
 ## 機能
 

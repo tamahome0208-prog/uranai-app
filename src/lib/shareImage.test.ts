@@ -9,12 +9,12 @@ describe('shareResult', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     // reset navigator
-    (global as any).navigator = {};
+    (globalThis as any).navigator = {};
   });
 
   it('uses navigator.share with files when canShare(files) is true', async () => {
     const shareMock = vi.fn(async () => undefined);
-    (global as any).navigator = {
+    (globalThis as any).navigator = {
       canShare: (data: any) => Array.isArray(data?.files),
       share: shareMock,
     };
@@ -28,7 +28,7 @@ describe('shareResult', () => {
 
   it('falls back to text share when canShare(files) is false but share exists', async () => {
     const shareMock = vi.fn(async () => undefined);
-    (global as any).navigator = {
+    (globalThis as any).navigator = {
       canShare: () => false,
       share: shareMock,
     };
@@ -39,8 +39,8 @@ describe('shareResult', () => {
 
   it('opens X intent + downloads image when share unavailable', async () => {
     const openMock = vi.fn();
-    (global as any).window = { ...global.window, open: openMock };
-    (global as any).navigator = {};
+    (globalThis as any).window = { ...(globalThis as any).window, open: openMock };
+    (globalThis as any).navigator = {};
     const node = document.createElement('div');
     await shareResult({ node, title: 't', text: 'x', url: 'https://e.com/' });
     expect(openMock).toHaveBeenCalledOnce();
